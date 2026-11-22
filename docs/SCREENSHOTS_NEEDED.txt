@@ -1,0 +1,2 @@
+Lab 5 Task 8: Capture real screenshots of the running Crumb Home screen in light and dark mode.
+Save them here as home-light.png and home-dark.png, then uncomment the two image links in README.md.

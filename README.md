@@ -1,30 +1,36 @@
-# Crumb - Personal Recipe Book
+# Crumb — Personal Recipe Book
 
 Crumb is a mobile app that lets users save and organize their personal recipes. Users can add photos, ingredients, and instructions, and find their recipes by category or search.
 
-Built with **React Native, Expo SDK 58, and TypeScript**.
-
-## Run the project
+## Running the project
 
 ```bash
 npm install
 npx expo start
 ```
 
-Open the QR code in Expo Go. You may need to log in to the same Expo account on your computer and phone.
+Open the project in Expo Go. Expo SDK 58 is used for compatibility with the current iPhone Expo Go app.
 
-## Features
+## Features / progress
 
-- [x] Typed Recipe model and mock recipe data
-- [x] Recipe cards with images and press feedback
-- [x] Home recipe list with search and category filtering
-- [x] Reusable recipe details component (not linked to navigation yet)
-- [ ] Login and sign up with Supabase
-- [ ] Recipe detail route and tabs
-- [ ] Add / edit / delete recipes with form validation
-- [ ] Favorite toggling and saved recipes tab
-- [ ] Camera/image picker for recipe photos
-- [ ] Local preferences, backend database, and production build
-- [ ] Light/dark theme and responsive layout
+- [x] Typed mock recipe data
+- [x] Recipe cards and home search/category filters
+- [x] Recipe details preview
+- [x] Automatic light/dark theme
+- [x] Summary cards and responsive 1/2/3-column layout
+- [x] Safe-area padding and themed headers
+- [ ] Login/signup with Supabase (later milestone)
+- [ ] Create/edit recipes and image upload (later milestone)
+- [ ] Favorites persistence and tabs (later milestone)
 
-**Current milestone:** Lab 4 first screens. Tapping a recipe card logs its ID to the development console; navigation is scheduled for a later lab.
+## Lab 5: Light and dark mode screenshots
+
+After testing both modes on your own device, save real screenshots as:
+
+- `docs/home-light.png`
+- `docs/home-dark.png`
+
+Then uncomment the Markdown below to display them (do not submit broken links):
+
+<!-- ![Home in light mode](docs/home-light.png) -->
+<!-- ![Home in dark mode](docs/home-dark.png) -->

@@ -1,65 +1,133 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View, Pressable } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import RecipeCard from '@/components/RecipeCard';
+import RecipeDetails from '@/components/RecipeDetails';
+import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { recipes } from '@/data/recipes';
-import type { RecipeCategory } from '@/types';
+import { useTheme } from '@/hooks/use-theme';
+import type { Recipe, RecipeCategory } from '@/types';
 
 const categories: Array<'All' | RecipeCategory> = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Dessert'];
 
 export default function HomeScreen() {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'All' | RecipeCategory>('All');
+  const [selected, setSelected] = useState<Recipe | null>(null);
 
   const visibleRecipes = useMemo(() => recipes.filter((recipe) => {
     const matchesSearch = recipe.name.toLowerCase().includes(search.trim().toLowerCase());
-    const matchesCategory = category === 'All' || recipe.category === category;
-    return matchesSearch && matchesCategory;
+    return matchesSearch && (category === 'All' || recipe.category === category);
   }), [search, category]);
 
+  // Summary numbers are derived from the data, not stored in state.
+  const totalMinutes = visibleRecipes.reduce((sum, item) => sum + item.cookingTime, 0);
+  const favorites = visibleRecipes.reduce((count, item) => count + (item.isFavorite ? 1 : 0), 0);
+
+  // One column on phones, two >=600 dp, three >=900 dp.
+  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+  const contentWidth = Math.min(width, 1180);
+  const cardWidth = Math.max(0, (contentWidth - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns);
+
+  if (selected) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.background, paddingBottom: insets.bottom }}>
+        <Pressable onPress={() => setSelected(null)} style={styles.backButton} accessibilityRole="button">
+          <Text style={{ color: theme.primary, fontSize: FontSize.body }}>← Back to recipes</Text>
+        </Pressable>
+        <RecipeDetails recipe={selected} />
+      </View>
+    );
+  }
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Text style={styles.heading}>Crumb</Text>
-      <Text style={styles.subtitle}>Your recipe collection</Text>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.background }}
+      contentContainerStyle={[styles.container, { paddingBottom: Spacing.md + insets.bottom }]}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text style={[styles.heading, { color: theme.text }]}>Crumb</Text>
+      <Text style={[styles.subtitle, { color: theme.muted }]}>Your recipe collection</Text>
+
       <TextInput
-        style={styles.search}
+        style={[styles.search, { borderColor: theme.border, color: theme.text, backgroundColor: theme.card }]}
         placeholder="Search recipes..."
-        placeholderTextColor="#777"
+        placeholderTextColor={theme.muted}
         value={search}
         onChangeText={setSearch}
         accessibilityLabel="Search recipes"
       />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>
-        {categories.map((item) => (
-          <Pressable
-            key={item}
-            onPress={() => setCategory(item)}
-            style={[styles.chip, category === item && styles.activeChip]}
-          >
-            <Text style={[styles.chipText, category === item && styles.activeChipText]}>{item}</Text>
-          </Pressable>
-        ))}
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        {categories.map((item) => {
+          const active = category === item;
+          return (
+            <Pressable
+              key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => setCategory(item)}
+              style={[styles.chip, { borderColor: active ? theme.primary : theme.border, backgroundColor: active ? theme.primary : theme.card }]}
+            >
+              <Text style={[styles.chipText, { color: active ? theme.onPrimary : theme.text }]}>{item}</Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
-      <Text style={styles.count}>{visibleRecipes.length} {visibleRecipes.length === 1 ? 'recipe' : 'recipes'}</Text>
-      <View style={styles.cards}>
-        {visibleRecipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}
-        {visibleRecipes.length === 0 ? <Text style={styles.empty}>No recipes found.</Text> : null}
+
+      <View style={styles.statsRow}>
+        {[
+          { number: String(visibleRecipes.length), label: 'Recipes' },
+          { number: String(favorites), label: 'Favorites' },
+          { number: String(totalMinutes), label: 'Total min' },
+        ].map((stat) => (
+          <View key={stat.label} style={[styles.statBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <Text style={[styles.statNumber, { color: theme.text }]}>{stat.number}</Text>
+            <Text style={[styles.statLabel, { color: theme.muted }]}>{stat.label}</Text>
+          </View>
+        ))}
       </View>
+
+      <Text style={[styles.count, { color: theme.muted }]}>
+        {visibleRecipes.length} {visibleRecipes.length === 1 ? 'recipe' : 'recipes'}
+      </Text>
+      <View style={styles.grid}>
+        {visibleRecipes.map((recipe) => (
+          <RecipeCard
+            key={recipe.id}
+            recipe={recipe}
+            style={{ width: cardWidth }}
+            onPress={() => setSelected(recipe)}
+          />
+        ))}
+      </View>
+      {visibleRecipes.length === 0 ? (
+        <Text style={[styles.empty, { color: theme.muted }]}>No recipes found.</Text>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff' },
-  container: { padding: 16, paddingBottom: 40, gap: 12, width: '100%', maxWidth: 650, alignSelf: 'center' },
-  heading: { fontSize: 30, fontWeight: '800', color: '#222' },
-  subtitle: { fontSize: 14, color: '#777', marginTop: -8 },
-  search: { borderColor: '#ccc', borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  categories: { gap: 8, paddingVertical: 2 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: '#ddd', borderRadius: 18 },
-  activeChip: { backgroundColor: '#555', borderColor: '#555' },
-  chipText: { color: '#444', fontSize: 13 },
-  activeChipText: { color: '#fff' },
-  count: { fontSize: 15, color: '#666', fontWeight: '600' },
-  cards: { gap: 14 },
-  empty: { fontSize: 16, textAlign: 'center', paddingTop: 32, color: '#888' },
+  container: {
+    width: '100%', maxWidth: 1180, alignSelf: 'center', padding: Spacing.md,
+    gap: Spacing.md,
+  },
+  heading: { fontSize: FontSize.hero, fontWeight: '800' },
+  subtitle: { fontSize: FontSize.small, marginTop: -Spacing.sm },
+  search: { borderWidth: 1, borderRadius: Radius.md, padding: Spacing.md, fontSize: FontSize.body },
+  chips: { flexDirection: 'row', gap: Spacing.sm, paddingVertical: Spacing.xs },
+  chip: { paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderWidth: 1, borderRadius: Radius.pill },
+  chipText: { fontSize: FontSize.small, fontWeight: '600' },
+  statsRow: { flexDirection: 'row', gap: Spacing.sm },
+  statBox: { flex: 1, minWidth: 0, padding: Spacing.sm, borderWidth: 1, borderRadius: Radius.md, alignItems: 'center', gap: Spacing.xs },
+  statNumber: { fontSize: FontSize.title, fontWeight: '800', textAlign: 'center' },
+  statLabel: { fontSize: FontSize.small, textAlign: 'center', flexShrink: 1 },
+  count: { fontSize: FontSize.small, fontWeight: '600' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
+  empty: { fontSize: FontSize.body, textAlign: 'center', padding: Spacing.xl },
+  backButton: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
 });
