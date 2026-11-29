@@ -1,0 +1,20 @@
+CRUMB WEEKLY UPDATE — NOVEMBER 29, 2026
+
+This is the updated Expo project source, preserving your existing SDK 58 package versions and EAS project configuration.
+
+IMPORTANT: Lab 6 PDF was not provided. This package implements the next Crumb project milestones (tabs, details, add/edit, favorites and shared state), but cannot claim to satisfy the professor's exact Lab 6 instructions.
+
+HOW TO REPLACE
+1. Make a backup of your current crumb-recipe-app folder.
+2. Extract this ZIP. Copy its CONTENTS into your existing project folder. Allow overwrite/merge.
+3. Do NOT delete your existing .git folder or node_modules folder. They are intentionally not in the ZIP.
+4. The old src/app/index.tsx must be REMOVED if it still exists. This version uses src/app/(tabs)/index.tsx, and leaving the old root index route could conflict.
+5. Run npm install, npx tsc --noEmit, and npx expo start -c.
+6. On your phone test Home, Saved, favorites, recipe details, create, edit, delete, dark mode and form validation.
+7. When these pass:
+   git status
+   git add -A
+   git commit -m "Add Crumb navigation, recipe forms and favorites"
+   git push origin main
+
+Changes persist only in React state until reload. Database, auth and image picker are NOT included in this update.

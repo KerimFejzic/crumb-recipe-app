@@ -1,36 +1,38 @@
 # Crumb — Personal Recipe Book
 
-Crumb is a mobile app that lets users save and organize their personal recipes. Users can add photos, ingredients, and instructions, and find their recipes by category or search.
+Crumb is a cross-platform app for organizing your own recipes. Browse dishes, view ingredients and instructions, create/edit recipes and save favorites.
 
-## Running the project
+## Run locally
 
 ```bash
 npm install
 npx expo start
 ```
 
-Open the project in Expo Go. Expo SDK 58 is used for compatibility with the current iPhone Expo Go app.
+Open the project in Expo Go (Expo SDK 58). Check types with `npx tsc --noEmit`.
 
-## Features / progress
+## Implemented
 
-- [x] Typed mock recipe data
-- [x] Recipe cards and home search/category filters
-- [x] Recipe details preview
-- [x] Automatic light/dark theme
-- [x] Summary cards and responsive 1/2/3-column layout
-- [x] Safe-area padding and themed headers
-- [ ] Login/signup with Supabase (later milestone)
-- [ ] Create/edit recipes and image upload (later milestone)
-- [ ] Favorites persistence and tabs (later milestone)
+- [x] Typed mock data and reusable recipe cards
+- [x] Search, category filters and responsive layouts
+- [x] Automatic light/dark theme and safe areas
+- [x] Home and Saved tabs with working favorites
+- [x] Dynamic recipe detail route
+- [x] Add/edit recipe modal with field validation
+- [x] Delete recipe with confirmation
+- [x] Shared recipe state using React Context
 
-## Lab 5: Light and dark mode screenshots
+## Not yet implemented
 
-After testing both modes on your own device, save real screenshots as:
+- [ ] Persistent local storage: new recipes and favorites reset when the app reloads
+- [ ] Supabase authentication and database
+- [ ] Camera/photo library uploads (form currently accepts optional photo URL)
+- [ ] Final Android APK and branded icon/splash
 
-- `docs/home-light.png`
-- `docs/home-dark.png`
+## Project design
 
-Then uncomment the Markdown below to display them (do not submit broken links):
+Matches the Week 3 Crumb proposal: Home / Recipe List, Recipe Detail, Add / Edit Recipe and Favorites / Saved. Login / Sign Up is planned for the backend/authentication milestone.
 
-<!-- ![Home in light mode](docs/home-light.png) -->
-<!-- ![Home in dark mode](docs/home-dark.png) -->
+## Lab 5 screenshots
+
+Capture real screenshots from the running app and save them as `docs/home-light.png` and `docs/home-dark.png`.
