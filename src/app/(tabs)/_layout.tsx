@@ -1,16 +1,24 @@
-import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+
+import { NativeTabs } from 'expo-router/native-tabs';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabLayout() {
   const theme = useTheme();
+
   return (
-    <Tabs screenOptions={{ headerStyle: { backgroundColor: theme.background }, headerTintColor: theme.text,
-      tabBarStyle: { backgroundColor: theme.background, borderTopColor: theme.border },
-      tabBarActiveTintColor: theme.primary, tabBarInactiveTintColor: theme.muted,
-      sceneStyle: { backgroundColor: theme.background } }}>
-      <Tabs.Screen name="index" options={{ title: 'Crumb', tabBarLabel: 'Home', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 23 }}>⌂</Text> }} />
-      <Tabs.Screen name="saved" options={{ title: 'Saved Recipes', tabBarLabel: 'Saved', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 23 }}>♡</Text> }} />
-    </Tabs>
+    <NativeTabs
+      tintColor={theme.primary}
+      backgroundColor={theme.background}
+    >
+      <NativeTabs.Trigger name="(recipes)">
+        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="saved">
+        <NativeTabs.Trigger.Icon sf="heart.fill" md="favorite" />
+        <NativeTabs.Trigger.Label>Saved</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

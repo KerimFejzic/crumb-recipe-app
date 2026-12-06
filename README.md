@@ -1,38 +1,50 @@
 # Crumb — Personal Recipe Book
 
-Crumb is a cross-platform app for organizing your own recipes. Browse dishes, view ingredients and instructions, create/edit recipes and save favorites.
+Crumb is a React Native + Expo app for managing recipes. You can browse dishes, see ingredients and steps, add and edit recipes, and save your favorites.
 
 ## Run locally
 
 ```bash
 npm install
-npx expo start
+npx expo start -c
+npx tsc --noEmit
 ```
 
-Open the project in Expo Go (Expo SDK 58). Check types with `npx tsc --noEmit`.
+The project targets Expo SDK 58 and Expo Go. Open it on a phone to check the native tab bar, modal and keyboard behavior.
 
-## Implemented
+## Implemented (Labs 4–9)
 
-- [x] Typed mock data and reusable recipe cards
-- [x] Search, category filters and responsive layouts
-- [x] Automatic light/dark theme and safe areas
-- [x] Home and Saved tabs with working favorites
-- [x] Dynamic recipe detail route
-- [x] Add/edit recipe modal with field validation
-- [x] Delete recipe with confirmation
-- [x] Shared recipe state using React Context
+- [x] TypeScript `Recipe` data type and mock recipes
+- [x] Light/dark theme, responsive layout and safe areas
+- [x] **Lab 6:** FlatList (1/2/3 columns), header summary, empty/loading/error states, retry, pull-to-refresh, category filters, Newest/Longest sorting, long-press delete, accessible cards
+- [x] **Lab 7:** About screen, dynamic `/recipe/[id]` route, recipe-name header, back behavior, unknown-id and unmatched-address screens
+- [x] **Lab 8:** Native Home/Saved tabs, a nested Stack in each tab, Add Recipe modal over the tabs, route groups
+- [x] **Lab 9:** Reusable FormField and RecipeForm, controlled values, suitable keyboards, Next-chain, category choice, optional-notes switch, pure validation with field errors, keyboard avoiding, asynchronous save with duplicate-submit guard, editing with the same form
 
-## Not yet implemented
+## Recipe form plan (Lab 9 Task 1)
 
-- [ ] Persistent local storage: new recipes and favorites reset when the app reloads
-- [ ] Supabase authentication and database
-- [ ] Camera/photo library uploads (form currently accepts optional photo URL)
-- [ ] Final Android APK and branded icon/splash
+| Field | Input | Keyboard | Rule |
+|---|---|---|---|
+| Name | Text | Default | Not blank |
+| Category | Choice chips | None | Choose one of four categories |
+| Ingredients | Multiline text | Default | At least one line |
+| Instructions | Multiline text | Default | At least one step |
+| Photo URL | Text (optional) | URL | Blank or an image URL |
+| Notes | Switch and optional multiline | Default | Only submitted if enabled |
+| Cooking time (minutes) | Number | Decimal | Positive; `11,5` accepted as 11.5 |
+| Servings | Number | Number pad | Positive whole number |
 
-## Project design
+## Important: screenshots and device tests
 
-Matches the Week 3 Crumb proposal: Home / Recipe List, Recipe Detail, Add / Edit Recipe and Favorites / Saved. Login / Sign Up is planned for the backend/authentication milestone.
+Add actual device screenshots to `docs/` and link them here after testing:
 
-## Lab 5 screenshots
+- `docs/home-light.png`
+- `docs/home-dark.png`
+- `docs/saved-tab.png`
+- `docs/recipe-details.png`
 
-Capture real screenshots from the running app and save them as `docs/home-light.png` and `docs/home-dark.png`.
+Check the Home list and Saved tab in light and dark mode. Open recipe details, tap Back, test the modal's Cancel and create actions (including swipe-down on iOS), validate an empty form, check keyboard focus/visibility and save/edit a recipe. Also verify error/retry by temporarily calling `refreshRecipes({fail:true})` in the list, then undo it before committing. For Lab 6's performance exercise, temporarily generate 200 sample items and remove the stress-test data afterward.
+
+## Limitations / upcoming milestones
+
+This is a **mock API backed by in-memory recipe data**, not a backend. Changes reset after restarting the app. Supabase login/database, local persistence, camera/photo-library uploads and the final Android APK are planned for later milestones.

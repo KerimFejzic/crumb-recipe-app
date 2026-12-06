@@ -1,9 +1,9 @@
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Recipe } from '@/types';
 
-type RecipeDetailsProps = { recipe: Recipe };
+type RecipeDetailsProps = { recipe: Recipe; onBack?: () => void };
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   const theme = useTheme();
@@ -15,7 +15,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function RecipeDetails({ recipe }: RecipeDetailsProps) {
+export default function RecipeDetails({ recipe, onBack }: RecipeDetailsProps) {
   const theme = useTheme();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.background }} contentContainerStyle={styles.scrollContent}>
@@ -45,6 +45,7 @@ export default function RecipeDetails({ recipe }: RecipeDetailsProps) {
             <Text style={[styles.listText, { color: theme.text }]}>{recipe.notes}</Text>
           </>
         ) : null}
+        {onBack && <Pressable accessibilityRole="button" onPress={onBack} style={{ marginTop: 20, padding: 14, backgroundColor: theme.primary, borderRadius: Radius.md }}><Text style={{ textAlign: 'center', color: theme.onPrimary, fontWeight: '700' }}>Back to recipes</Text></Pressable>}
       </View>
     </ScrollView>
   );

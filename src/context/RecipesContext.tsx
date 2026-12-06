@@ -1,40 +1,46 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { recipes as initialRecipes } from '@/data/recipes';
+import * as api from '@/data/api';
 import type { Recipe } from '@/types';
 
-type RecipeInput = Omit<Recipe, 'id' | 'isFavorite'>;
-type RecipeStore = {
+type RecipeInput = Omit<Recipe, 'id'>;
+type Store = {
   recipes: Recipe[];
-  addRecipe: (recipe: RecipeInput) => string;
-  updateRecipe: (id: string, recipe: RecipeInput) => void;
+  refreshRecipes: (options?: { fail?: boolean }) => Promise<Recipe[]>;
+  addRecipe: (data: RecipeInput) => Promise<Recipe>;
+  updateRecipe: (id: string, data: RecipeInput) => Promise<Recipe | undefined>;
   removeRecipe: (id: string) => void;
   toggleFavorite: (id: string) => void;
 };
-
-const RecipesContext = createContext<RecipeStore | undefined>(undefined);
-
+const Context = createContext<Store | null>(null);
 export function RecipesProvider({ children }: PropsWithChildren) {
   const [recipes, setRecipes] = useState<Recipe[]>(initialRecipes);
-  const addRecipe = useCallback((data: RecipeInput) => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    setRecipes((prev) => [{ ...data, id, isFavorite: false }, ...prev]);
-    return id;
+  const refreshRecipes = useCallback(async (options?: { fail?: boolean }) => {
+    const data = await api.fetchRecipes(options);
+    setRecipes(data); return data;
   }, []);
-  const updateRecipe = useCallback((id: string, data: RecipeInput) => {
-    setRecipes((prev) => prev.map((r) => r.id === id ? { ...r, ...data } : r));
+  const addRecipe = useCallback(async (data: RecipeInput) => {
+    const result = await api.saveRecipe(data);
+    setRecipes((r) => [result, ...r]); return result;
+  }, []);
+  const updateRecipe = useCallback(async (id: string, data: RecipeInput) => {
+    const result = await api.updateRecipe(id, data);
+    if (result) setRecipes((r) => r.map((x) => x.id === id ? result : x));
+    return result;
   }, []);
   const removeRecipe = useCallback((id: string) => {
-    setRecipes((prev) => prev.filter((r) => r.id !== id));
+    api.deleteRecipe(id);
+    setRecipes((r) => r.filter((x) => x.id !== id));
   }, []);
   const toggleFavorite = useCallback((id: string) => {
-    setRecipes((prev) => prev.map((r) => r.id === id ? { ...r, isFavorite: !r.isFavorite } : r));
+    setRecipes((r) => r.map((x) => {
+      if (x.id !== id) return x;
+      api.setFavorite(id, !x.isFavorite);
+      return { ...x, isFavorite: !x.isFavorite };
+    }));
   }, []);
-  const value = useMemo(() => ({ recipes, addRecipe, updateRecipe, removeRecipe, toggleFavorite }), [recipes, addRecipe, updateRecipe, removeRecipe, toggleFavorite]);
-  return <RecipesContext.Provider value={value}>{children}</RecipesContext.Provider>;
+  const value = useMemo(() => ({ recipes, refreshRecipes, addRecipe, updateRecipe, removeRecipe, toggleFavorite }), [recipes, refreshRecipes, addRecipe, updateRecipe, removeRecipe, toggleFavorite]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
-export function useRecipes() {
-  const ctx = useContext(RecipesContext);
-  if (!ctx) throw new Error('useRecipes must be used inside RecipesProvider');
-  return ctx;
-}
+export function useRecipes() { const value = useContext(Context); if (!value) throw new Error('RecipesProvider missing'); return value; }

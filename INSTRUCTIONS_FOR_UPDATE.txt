@@ -1,0 +1,24 @@
+CRUMB - LABS 6-9 UPDATE
+
+1. Back up your existing crumb-recipe-app folder.
+2. Extract this ZIP, and copy its contents into your existing crumb-recipe-app folder. Replace matching files.
+3. IMPORTANT: Remove these now-obsolete routes from your existing project, if present:
+     src/app/(tabs)/index.tsx
+     src/app/(tabs)/saved.tsx
+     src/app/recipe/[id].tsx
+     src/app/recipe-form.tsx
+   The new grouped routes are under src/app/(tabs)/(recipes)/ and src/app/(tabs)/saved/.
+4. KEEP your existing .git and node_modules directories. They are not included.
+5. Run: npm install
+6. Run: npx expo start -c  (to regenerate typed Expo Router route definitions)
+7. Run: npx tsc --noEmit
+8. Test on your iPhone: native Home/Saved tabs; open recipe; Add modal, Cancel; create and edit; empty-form errors; long-press delete; pull-to-refresh and sort.
+9. Add real screenshots as described in README.md, then commit the changed source and README.
+
+Suggested commits by lab (after testing corresponding changes):
+  Lab 6: Implement FlatList, filters and loading states
+  Lab 7: Add recipe detail routes and invalid-route handling
+  Lab 8: Add native tabs and recipe modal
+  Lab 9: Implement validated recipe create and edit forms
+
+All source TypeScript/TSX files passed a syntax parse check in the preparation environment. A complete npm/TypeScript typecheck and actual device test must still be performed on your machine.
